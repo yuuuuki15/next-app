@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+/*
+ * Palette « fiduciaire » : vert forêt + papier chaud.
+ * Interface volontairement en thème clair uniquement (outil de travail, contraste garanti).
+ */
+@theme {
+  --color-paper: #f4f1ea;
+  --color-surface: #ffffff;
+  --color-ink: #13201a;
+  --color-ink-soft: #46544d;
+  --color-ink-faint: #66726b;
+  --color-line: #e3ded2;
+  --color-line-strong: #cfc8b8;
+
+  --color-brand-50: #edf6f0;
+  --color-brand-100: #d4eadc;
+  --color-brand-200: #a9d4b9;
+  --color-brand-300: #77b892;
+  --color-brand-500: #2f8a5c;
+  --color-brand-600: #23744b;
+  --color-brand-700: #1b5c3c;
+  --color-brand-800: #154a31;
+  --color-brand-900: #0f3624;
+  --color-brand-950: #0a261a;
+
+  --color-lime: #c9f26b;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grain discret sur l'en-tête sombre */
+.header-glow {
+  background:
+    radial-gradient(60rem 12rem at 85% -4rem, rgb(201 242 107 / 0.16), transparent 70%),
+    radial-gradient(40rem 10rem at 10% 120%, rgb(47 138 92 / 0.35), transparent 70%),
+    var(--color-brand-950);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.35s ease-out both;
+}

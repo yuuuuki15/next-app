@@ -1,0 +1,36 @@
+{
+  "name": "next-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "samples": "tsx scripts/generate-samples.ts",
+    "setup:notion": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/setup-notion.mts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
+    "lucide-react": "1.73.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pdfkit": "0.17.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "pdfkit": "0.20.2",
+    "swissqrbill": "4.4.4",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "^5"
+  }
+}
