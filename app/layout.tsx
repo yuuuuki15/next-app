@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { LogOut, SlidersHorizontal, UserRound } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { azureAuthEnabled, currentUser, LOGOUT_URL } from "@/lib/auth";
 import { aiMode, MODEL } from "@/lib/extract";
 import { archiveTarget } from "@/lib/notion";
 import "./globals.css";
@@ -27,9 +31,49 @@ function ModeBadge({ label, value, live }: { label: string; value: string; live:
   );
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/**
+ * Badges lus à chaque requête : les variables d'environnement d'Azure (App
+ * Settings) ne sont connues qu'à l'exécution, pas au moment du build.
+ */
+async function HeaderStatus() {
+  await connection();
   const ai = aiMode();
   const target = archiveTarget();
+  return (
+    <>
+      <ModeBadge label="IA" value={ai === "claude" ? MODEL : "démo"} live={ai === "claude"} />
+      <ModeBadge label="Archivage" value={target === "notion" ? "Notion" : "local"} live={target === "notion"} />
+      <UserBadge />
+    </>
+  );
+}
+
+/** Personne connectée (Entra ID sur Azure, REVIEWER_NAME en local). */
+async function UserBadge() {
+  const user = await currentUser().catch(() => null);
+  if (!user) return null;
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full bg-white/10 py-1 pr-1 pl-3 text-xs text-white ring-1 ring-white/15">
+      <UserRound className="size-3.5 text-lime" />
+      <span className="font-medium" title={user.email}>
+        {user.name}
+      </span>
+      {azureAuthEnabled() ? (
+        <a
+          href={LOGOUT_URL}
+          title="Se déconnecter"
+          className="grid size-6 place-items-center rounded-full text-white/70 transition hover:bg-white/15 hover:text-white"
+        >
+          <LogOut className="size-3.5" />
+        </a>
+      ) : (
+        <span className="pr-2 text-white/50">local</span>
+      )}
+    </span>
+  );
+}
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr-CH"
@@ -47,9 +91,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span className="block text-xs text-white/65">Réception · Extraction IA · Vérification · Archivage</span>
               </span>
             </Link>
-            <div className="flex flex-wrap gap-2">
-              <ModeBadge label="IA" value={ai === "claude" ? MODEL : "démo"} live={ai === "claude"} />
-              <ModeBadge label="Archivage" value={target === "notion" ? "Notion" : "local"} live={target === "notion"} />
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/parametres"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white/80 ring-1 ring-white/15 transition hover:bg-white/10 hover:text-white"
+              >
+                <SlidersHorizontal className="size-3.5 text-lime" /> Paramètres IA
+              </Link>
+              <Suspense fallback={null}>
+                <HeaderStatus />
+              </Suspense>
             </div>
           </div>
         </header>

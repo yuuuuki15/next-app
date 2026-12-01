@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { refresh } from "next/cache";
+import { currentUser } from "@/lib/auth";
 import { parseFieldValue } from "@/lib/fields";
 import { archiveLocally, archiveTarget, archiveToNotion } from "@/lib/notion";
 import {
@@ -13,14 +14,16 @@ import {
   type EditableField,
 } from "@/lib/schema";
 import { runAnalysis } from "@/lib/pipeline";
+import { DATA_DIR, demoResetAllowed } from "@/lib/runtime";
 import { deleteAll, getDocument, insertDocument, listDocuments, updateDocument, UPLOAD_DIR } from "@/lib/store";
 import { checkSummary, currentValues, runChecks } from "@/lib/validation";
 
 /*
- * Démo sans authentification. En production : session Entra ID (SSO Microsoft 365)
- * vérifiée au début de chaque action, et nom de l'utilisateur·rice dans l'historique.
+ * Identité : sur Azure, l'utilisateur·rice connecté·e via Microsoft Entra ID
+ * (voir lib/auth.ts) ; en local, REVIEWER_NAME. Son nom est inscrit dans
+ * l'historique et dans la fiche archivée.
  */
-const REVIEWER = process.env.REVIEWER_NAME || "Conseiller·ère";
+const reviewerName = async () => (await currentUser()).name;
 
 const ACCEPTED = new Map([
   ["application/pdf", ".pdf"],
@@ -95,10 +98,11 @@ export async function saveReview(id: string, formData: FormData) {
     human: reviewed[f],
   }));
   const changedNow = EDITABLE_FIELDS.filter((f) => reviewed[f] !== currentValues(doc)[f]);
+  const reviewer = await reviewerName();
   return updateDocument(
     id,
     () => ({ reviewed, corrections }),
-    changedNow.length ? { actor: REVIEWER, action: "Corrections enregistrées", detail: changedNow.join(", ") } : undefined,
+    changedNow.length ? { actor: reviewer, action: "Corrections enregistrées", detail: changedNow.join(", ") } : undefined,
   );
 }
 
@@ -125,7 +129,7 @@ export async function submitReview(id: string, _prev: ReviewState, formData: For
   }
 
   await updateDocument(id, () => ({ status: "valide" }), {
-    actor: REVIEWER,
+    actor: await reviewerName(),
     action: "Validé",
     detail: override ? `Malgré ${errors} alerte(s) : ${override}` : `${doc.corrections?.length ?? 0} correction(s)`,
   });
@@ -139,9 +143,10 @@ async function archive(id: string) {
   if (!doc) return;
   const checks = runChecks(doc, await listDocuments());
   const target = archiveTarget();
+  const reviewer = await reviewerName();
   try {
     const res =
-      target === "notion" ? await archiveToNotion(doc, REVIEWER, checks) : await archiveLocally(doc, REVIEWER, checks);
+      target === "notion" ? await archiveToNotion(doc, reviewer, checks) : await archiveLocally(doc, reviewer, checks);
     await updateDocument(
       id,
       () => ({ status: "archive", error: undefined, archive: { target, url: res.url, at: new Date().toISOString() } }),
@@ -169,7 +174,7 @@ export async function retryArchive(id: string) {
 export async function rejectDocument(id: string, formData: FormData) {
   const reason = String(formData.get("reason") ?? "").trim() || "Sans motif";
   await updateDocument(id, () => ({ status: "rejete", rejectReason: reason }), {
-    actor: REVIEWER,
+    actor: await reviewerName(),
     action: "Rejeté",
     detail: reason,
   });
@@ -177,8 +182,9 @@ export async function rejectDocument(id: string, formData: FormData) {
 }
 
 export async function resetDemo() {
+  if (!demoResetAllowed()) throw new Error("Réinitialisation désactivée sur cet environnement.");
   await deleteAll();
   await rm(UPLOAD_DIR, { recursive: true, force: true });
-  await rm(path.join(process.cwd(), "data", "archive"), { recursive: true, force: true });
+  await rm(path.join(DATA_DIR, "archive"), { recursive: true, force: true });
   refresh();
 }

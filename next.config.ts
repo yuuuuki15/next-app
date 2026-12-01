@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Serveur autonome (.next/standalone) : c'est ce dossier qui est déployé sur Azure App Service.
+  output: "standalone",
   experimental: {
     agentFeedback: true,
     serverActions: {

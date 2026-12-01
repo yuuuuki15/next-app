@@ -2,6 +2,7 @@ import "server-only";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { accountLabel } from "./accounts";
+import { DATA_DIR } from "./runtime";
 import type { DocumentRecord } from "./schema";
 import { UPLOAD_DIR } from "./store";
 import { currentValues, type Check } from "./validation";
@@ -128,7 +129,7 @@ export async function archiveToNotion(doc: DocumentRecord, reviewer: string, che
 
 /** Repli sans Notion : archive JSON + copie du fichier dans data/archive/. */
 export async function archiveLocally(doc: DocumentRecord, reviewer: string, checks: Check[]) {
-  const dir = path.join(process.cwd(), "data", "archive");
+  const dir = path.join(DATA_DIR, "archive");
   await mkdir(dir, { recursive: true });
   await copyFile(path.join(UPLOAD_DIR, doc.storedName), path.join(dir, doc.storedName));
   await writeFile(

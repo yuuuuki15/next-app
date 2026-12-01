@@ -15,13 +15,33 @@ export type ExtractionResult = {
 };
 
 export const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
-const EFFORT = (process.env.ANTHROPIC_EFFORT || "medium") as "low" | "medium" | "high";
+const EFFORT = (process.env.ANTHROPIC_EFFORT || "medium") as "low" | "medium" | "high" | "xhigh" | "max";
+
+/**
+ * Paramètres de la requête envoyée à Claude. Source unique : utilisée par
+ * extractWithClaude() et affichée telle quelle sur la page « Paramètres IA ».
+ */
+export const AI_CONFIG = {
+  model: MODEL,
+  effort: EFFORT,
+  maxTokens: 16000,
+  betas: ["server-side-fallback-2026-07-01"] as Anthropic.AnthropicBeta[],
+  fallbacks: "default" as const,
+};
 
 export function aiMode(): "claude" | "demo" {
   return process.env.ANTHROPIC_API_KEY ? "claude" : "demo";
 }
 
-const SYSTEM_PROMPT = `Vous êtes l'assistant·e de saisie d'une fiduciaire en Suisse romande.
+/** Consigne textuelle envoyée avec le document (après le PDF ou l'image). */
+export function userInstruction(today: string) {
+  return `Date du jour : ${today}. Extrayez les données de ce document.`;
+}
+
+/** Schéma JSON exact envoyé dans output_config.format (généré depuis le schéma Zod). */
+export const OUTPUT_FORMAT = betaZodOutputFormat(InvoiceExtraction);
+
+export const SYSTEM_PROMPT = `Vous êtes l'assistant·e de saisie d'une fiduciaire en Suisse romande.
 Vous recevez un document envoyé par un client (en principe une facture fournisseur) et vous en extrayez les données comptables.
 
 Règles :
@@ -66,22 +86,16 @@ async function extractWithClaude(file: Buffer, mimeType: string): Promise<Extrac
 
   const response = await client.beta.messages
     .parse({
-    model: MODEL,
-    max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: EFFORT, format: betaZodOutputFormat(InvoiceExtraction) },
+    model: AI_CONFIG.model,
+    max_tokens: AI_CONFIG.maxTokens,
+    betas: AI_CONFIG.betas,
+    fallbacks: AI_CONFIG.fallbacks,
+    output_config: { effort: AI_CONFIG.effort, format: OUTPUT_FORMAT },
     system: SYSTEM_PROMPT,
     messages: [
       {
         role: "user",
-        content: [
-          source,
-          {
-            type: "text",
-            text: `Date du jour : ${new Date().toISOString().slice(0, 10)}. Extrayez les données de ce document.`,
-          },
-        ],
+        content: [source, { type: "text", text: userInstruction(new Date().toISOString().slice(0, 10)) }],
       },
     ],
   })

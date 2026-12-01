@@ -1,13 +1,14 @@
 import "server-only";
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import path from "node:path";
+import { DATA_DIR } from "./runtime";
 import type { DocumentRecord, HistoryEvent } from "./schema";
 
 /**
  * Stockage de travail (file d'attente des documents) dans un fichier JSON local.
- * Pour la démo ; en production : Dataverse, SharePoint list ou une base SQL.
+ * Pour la démo et un pilote sur une seule instance ; au-delà : Dataverse,
+ * une liste SharePoint ou une base SQL.
  */
-const DATA_DIR = path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "documents.json");
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 

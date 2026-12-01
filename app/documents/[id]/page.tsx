@@ -4,19 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { analyzeDocument, rejectDocument, retryArchive } from "@/app/actions";
 import { accountLabel } from "@/lib/accounts";
+import { estimateCost } from "@/lib/pricing";
 import type { DocumentRecord } from "@/lib/schema";
 import { getDocument, listDocuments } from "@/lib/store";
 import { currentValues, runChecks } from "@/lib/validation";
 import { formatAmount, formatDate, StatusBadge, SupplierAvatar } from "@/app/ui/status";
 import { ChecksList } from "./checks-list";
 import { ReviewForm } from "./review-form";
-
-/** Tarifs publics en USD par million de tokens (entrée, sortie), pour estimer le coût affiché. */
-const PRICES: Record<string, [number, number]> = {
-  "claude-opus-5-5": [4, 20],
-  "claude-sonnet-5-5": [2, 10],
-  "claude-haiku-5-5": [0.1, 0.5],
-};
 
 export default function DocumentPage(props: PageProps<"/documents/[id]">) {
   return (
@@ -29,9 +23,7 @@ export default function DocumentPage(props: PageProps<"/documents/[id]">) {
 function AnalysisMeta({ doc }: { doc: DocumentRecord }) {
   const a = doc.analysis;
   if (!a) return null;
-  const price = a.model ? PRICES[Object.keys(PRICES).find((k) => a.model!.startsWith(k)) ?? ""] : undefined;
-  const cost =
-    price && a.inputTokens !== undefined ? (a.inputTokens * price[0] + (a.outputTokens ?? 0) * price[1]) / 1e6 : null;
+  const cost = estimateCost(a.model, a.inputTokens, a.outputTokens);
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full bg-brand-900 px-3 py-1 text-xs text-white/80">
       <Sparkles className="size-3.5 text-lime" />

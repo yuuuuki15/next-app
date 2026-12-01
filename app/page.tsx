@@ -1,7 +1,9 @@
 import { Archive, ChevronRight, FileText, Inbox, PenLine, ScanLine, ShieldCheck, Timer, UserCheck } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { resetDemo } from "@/app/actions";
+import { demoResetAllowed } from "@/lib/runtime";
 import { STATUS_LABELS, type Status } from "@/lib/schema";
 import { listDocuments } from "@/lib/store";
 import { checkSummary, currentValues, runChecks } from "@/lib/validation";
@@ -20,17 +22,28 @@ export default function Home() {
             d&apos;être archivée.
           </p>
         </div>
-        <form action={resetDemo}>
-          <button className="rounded-lg px-3 py-1.5 text-xs font-medium text-ink-faint ring-1 ring-line transition hover:bg-surface hover:text-ink">
-            Réinitialiser la démo
-          </button>
-        </form>
+        <Suspense fallback={null}>
+          <ResetButton />
+        </Suspense>
       </div>
       <UploadZone />
       <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-line/50" />}>
         <Inbox_ />
       </Suspense>
     </div>
+  );
+}
+
+/** Lu à chaque requête : ALLOW_DEMO_RESET est un réglage d'exécution (App Settings). */
+async function ResetButton() {
+  await connection();
+  if (!demoResetAllowed()) return null;
+  return (
+    <form action={resetDemo}>
+      <button className="rounded-lg px-3 py-1.5 text-xs font-medium text-ink-faint ring-1 ring-line transition hover:bg-surface hover:text-ink">
+        Réinitialiser la démo
+      </button>
+    </form>
   );
 }
 

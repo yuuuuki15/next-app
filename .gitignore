@@ -43,3 +43,7 @@ next-env.d.ts
 # données locales de la démo
 /data/
 !.env.example
+
+# paquet de déploiement Azure
+/.deploy/
+/deploy.zip
