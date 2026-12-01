@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Paquet de déploiement Azure (copie du build, généré par scripts/azure/package.sh)
+    ".deploy/**",
   ]),
 ]);
 

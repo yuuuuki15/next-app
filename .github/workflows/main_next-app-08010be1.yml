@@ -19,21 +19,27 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up Node.js version
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '22-lts'
+          node-version: '22'
+          cache: 'npm'
 
-      - name: npm install, build, and test
-        run: |
-          npm install
-          npm run build --if-present
-          npm run test --if-present
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Construit le serveur autonome (.next/standalone) et l'assemble dans deploy.zip,
+      # sans .env ni données locales. Démarrage sur Azure : « node server.js ».
+      - name: Build deployment package
+        run: scripts/azure/package.sh
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: .
+          path: deploy.zip
 
   deploy:
     runs-on: ubuntu-latest
@@ -61,5 +67,5 @@ jobs:
         with:
           app-name: 'next-app-08010be1'
           slot-name: 'Production'
-          package: .
+          package: deploy.zip
           
