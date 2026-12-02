@@ -9,7 +9,7 @@ export type Check = { level: CheckLevel; label: string; detail: string; fields?:
 
 export const SWISS_VAT_RATES = [8.1, 2.6, 3.8] as const;
 
-const clean = (s: string) => s.replace(/\s+/g, "").toUpperCase();
+const clean = (s: string) => s.replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, "").toUpperCase();
 
 /** Modulo 97 sur une chaîne numérique arbitrairement longue (ISO 7064). */
 function mod97(numeric: string): number {

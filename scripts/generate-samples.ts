@@ -2,7 +2,8 @@
  * Génère des factures d'exemple (PDF avec QR-facture suisse) dans samples/,
  * ainsi que samples/demo-extractions.json utilisé par le mode démo (sans clé API).
  *
- * Usage : npm run samples
+ * Usage : npm run samples            (toutes les factures)
+ *         npm run samples -- 05      (seulement les fichiers dont le nom contient « 05 »)
  *
  * Toutes les entreprises, adresses et numéros sont fictifs.
  */
@@ -25,6 +26,8 @@ type Sample = {
   date: string;
   dueDays: number;
   vatRate: number;
+  /** TVA imprimée par le fournisseur si elle diffère du calcul correct (erreur volontaire). */
+  vatPrinted?: number;
   lines: Line[];
   iban: string;
   reference?: string;
@@ -241,7 +244,8 @@ const samples: Sample[] = [
       supplier_uid: "CHE-115.482.909 TVA",
       customer_name: "Atelier Bise Sàrl",
       invoice_number: "2026-0418",
-      invoice_date: "2026-11-27",
+      // Date de la facture rappelée (« facture n° 2026-0418 du 20.11.2026 »), pas celle du rappel.
+      invoice_date: "2026-11-20",
       due_date: c.due,
       currency: "CHF",
       total_excl_vat: c.ht,
@@ -250,18 +254,219 @@ const samples: Sample[] = [
       vat_lines: [{ rate: 8.1, base: c.ht, amount: c.tva }],
       iban: "CH4431999123000889012",
       payment_reference: "210000000003139471430009017",
-      line_items: [],
+      line_items: [
+        { description: "Licences Microsoft 365 Business Standard (5 utilisateurs, décembre)", quantity: 5, unit_price: 12.5, total: 62.5 },
+        { description: "Support informatique — forfait mensuel", quantity: 1, unit_price: 180, total: 180 },
+        { description: "Configuration accès conditionnels Entra ID", quantity: 1.5, unit_price: 140, total: 210 },
+      ],
       suggested_account: "6570",
       account_reason: "Rappel d'une facture de licences et support informatique.",
       confidence: { ...high, invoice_date: "moyenne" },
       notes: ["Ce document est un rappel pour la facture n° 2026-0418 : vérifier si elle a déjà été saisie ou payée."],
     }),
   },
+  {
+    // Facture de démonstration : le fournisseur s'est trompé dans le calcul de la TVA
+    // (101.25 tapé 110.25). L'IA lit fidèlement le document, le contrôle par le code détecte l'erreur.
+    file: "05-traiteur-du-bourg-erreur-tva.pdf",
+    supplier: {
+      name: "Traiteur du Bourg Sàrl",
+      street: "Rue de Bourg",
+      number: "27",
+      zip: 1003,
+      city: "Lausanne",
+      uid: "CHE-316.720.455 TVA",
+      email: "factures@traiteur-bourg.example",
+    },
+    number: "TB-2611",
+    date: "2026-11-24",
+    dueDays: 30,
+    vatRate: 8.1,
+    vatPrinted: 110.25, // correct : 8,1 % de 1'250.00 = 101.25
+    lines: [
+      { description: "Apéritif dînatoire — vernissage du 21.11 (25 personnes)", qty: 25, unit: 38 },
+      { description: "Forfait boissons sans alcool et vins vaudois", qty: 25, unit: 12 },
+    ],
+    iban: "CH0600767000512345678",
+    demo: (c) => ({
+      document_type: "facture",
+      supplier_name: "Traiteur du Bourg Sàrl",
+      supplier_address: "Rue de Bourg 27, 1003 Lausanne",
+      supplier_uid: "CHE-316.720.455 TVA",
+      customer_name: "Atelier Bise Sàrl",
+      invoice_number: "TB-2611",
+      invoice_date: "2026-11-24",
+      due_date: c.due,
+      currency: "CHF",
+      total_excl_vat: c.ht,
+      total_vat: c.tva,
+      total_incl_vat: c.ttc,
+      vat_lines: [{ rate: 8.1, base: c.ht, amount: c.tva }],
+      iban: "CH0600767000512345678",
+      payment_reference: null,
+      line_items: [
+        { description: "Apéritif dînatoire — vernissage du 21.11 (25 personnes)", quantity: 25, unit_price: 38, total: 950 },
+        { description: "Forfait boissons sans alcool et vins vaudois", quantity: 25, unit_price: 12, total: 300 },
+      ],
+      suggested_account: "6700",
+      account_reason: "Frais de réception (apéritif pour un événement de l'entreprise).",
+      confidence: high,
+      notes: ["Le montant de TVA indiqué (110.25) ne correspond pas à 8,1 % de 1'250.00 (101.25) : à clarifier avec le fournisseur."],
+    }),
+  },
+  {
+    // Facture entièrement correcte (QR-IBAN + référence QR) : tous les contrôles passent au vert.
+    file: "06-proprete-lausanne-facture.pdf",
+    supplier: {
+      name: "Propreté Lausanne SA",
+      street: "Avenue de la Gare",
+      number: "9",
+      zip: 1003,
+      city: "Lausanne",
+      uid: "CHE-487.215.639 TVA",
+      email: "comptabilite@proprete-lausanne.example",
+    },
+    number: "PL-26-1128",
+    date: "2026-11-28",
+    dueDays: 30,
+    vatRate: 8.1,
+    lines: [
+      { description: "Nettoyage des bureaux — forfait mensuel novembre (2 passages/semaine)", qty: 1, unit: 640 },
+      { description: "Nettoyage des vitres (intérieur et extérieur)", qty: 1, unit: 180 },
+      { description: "Fourniture de produits d'hygiène sanitaires", qty: 1, unit: 45.5 },
+    ],
+    iban: "CH1230808004417503291",
+    reference: "000000000002026112800612148",
+    demo: (c) => ({
+      document_type: "facture",
+      supplier_name: "Propreté Lausanne SA",
+      supplier_address: "Avenue de la Gare 9, 1003 Lausanne",
+      supplier_uid: "CHE-487.215.639 TVA",
+      customer_name: "Atelier Bise Sàrl",
+      invoice_number: "PL-26-1128",
+      invoice_date: "2026-11-28",
+      due_date: c.due,
+      currency: "CHF",
+      total_excl_vat: c.ht,
+      total_vat: c.tva,
+      total_incl_vat: c.ttc,
+      vat_lines: [{ rate: 8.1, base: c.ht, amount: c.tva }],
+      iban: "CH1230808004417503291",
+      payment_reference: "000000000002026112800612148",
+      line_items: [
+        { description: "Nettoyage des bureaux — forfait mensuel novembre (2 passages/semaine)", quantity: 1, unit_price: 640, total: 640 },
+        { description: "Nettoyage des vitres (intérieur et extérieur)", quantity: 1, unit_price: 180, total: 180 },
+        { description: "Fourniture de produits d'hygiène sanitaires", quantity: 1, unit_price: 45.5, total: 45.5 },
+      ],
+      suggested_account: "6000",
+      account_reason: "Nettoyage et entretien des locaux.",
+      confidence: high,
+      notes: [],
+    }),
+  },
+  {
+    // Facture correcte, sans longue référence numérique (IBAN classique, pas de référence QR).
+    file: "07-cafe-torrefaction-vaudoise-facture.pdf",
+    supplier: {
+      name: "Torréfaction Vaudoise Sàrl",
+      street: "Rue de l'Ale",
+      number: "15",
+      zip: 1003,
+      city: "Lausanne",
+      uid: "CHE-259.183.743 TVA",
+      email: "ventes@torrefaction-vaudoise.example",
+    },
+    number: "CV-4182",
+    date: "2026-11-25",
+    dueDays: 30,
+    vatRate: 2.6,
+    lines: [
+      { description: "Café en grains « Mélange Léman » — sac de 1 kg", qty: 6, unit: 32 },
+      { description: "Thé noir bio — boîte de 100 sachets", qty: 2, unit: 24.5 },
+      { description: "Lait d'avoine — carton de 12 x 1 l", qty: 1, unit: 31 },
+    ],
+    iban: "CH7700235912847361502",
+    demo: (c) => ({
+      document_type: "facture",
+      supplier_name: "Torréfaction Vaudoise Sàrl",
+      supplier_address: "Rue de l'Ale 15, 1003 Lausanne",
+      supplier_uid: "CHE-259.183.743 TVA",
+      customer_name: "Atelier Bise Sàrl",
+      invoice_number: "CV-4182",
+      invoice_date: "2026-11-25",
+      due_date: c.due,
+      currency: "CHF",
+      total_excl_vat: c.ht,
+      total_vat: c.tva,
+      total_incl_vat: c.ttc,
+      vat_lines: [{ rate: 2.6, base: c.ht, amount: c.tva }],
+      iban: "CH7700235912847361502",
+      payment_reference: null,
+      line_items: [
+        { description: "Café en grains « Mélange Léman » — sac de 1 kg", quantity: 6, unit_price: 32, total: 192 },
+        { description: "Thé noir bio — boîte de 100 sachets", quantity: 2, unit_price: 24.5, total: 49.0 },
+        { description: "Lait d'avoine — carton de 12 x 1 l", quantity: 1, unit_price: 31, total: 31 },
+      ],
+      suggested_account: "6500",
+      account_reason: "Café, thé et boissons pour le bureau (taux réduit 2,6 % sur les denrées alimentaires).",
+      confidence: high,
+      notes: [],
+    }),
+  },
+  {
+    // Facture correcte, sans longue référence numérique (IBAN classique, pas de référence QR).
+    file: "08-studio-pixel-riviera-facture.pdf",
+    supplier: {
+      name: "Studio Pixel Riviera SA",
+      street: "Grand-Rue",
+      number: "42",
+      zip: 1820,
+      city: "Montreux",
+      uid: "CHE-371.946.524 TVA",
+      email: "admin@pixel-riviera.example",
+    },
+    number: "SPR-2026-87",
+    date: "2026-11-26",
+    dueDays: 20,
+    vatRate: 8.1,
+    lines: [
+      { description: "Hébergement du site web — abonnement annuel 2027", qty: 1, unit: 240 },
+      { description: "Nom de domaine .ch — renouvellement 1 an", qty: 1, unit: 25 },
+      { description: "Mise à jour de la page « Équipe » (photos et textes)", qty: 2, unit: 95 },
+    ],
+    iban: "CH7200483725196048371",
+    demo: (c) => ({
+      document_type: "facture",
+      supplier_name: "Studio Pixel Riviera SA",
+      supplier_address: "Grand-Rue 42, 1820 Montreux",
+      supplier_uid: "CHE-371.946.524 TVA",
+      customer_name: "Atelier Bise Sàrl",
+      invoice_number: "SPR-2026-87",
+      invoice_date: "2026-11-26",
+      due_date: c.due,
+      currency: "CHF",
+      total_excl_vat: c.ht,
+      total_vat: c.tva,
+      total_incl_vat: c.ttc,
+      vat_lines: [{ rate: 8.1, base: c.ht, amount: c.tva }],
+      iban: "CH7200483725196048371",
+      payment_reference: null,
+      line_items: [
+        { description: "Hébergement du site web — abonnement annuel 2027", quantity: 1, unit_price: 240, total: 240 },
+        { description: "Nom de domaine .ch — renouvellement 1 an", quantity: 1, unit_price: 25, total: 25 },
+        { description: "Mise à jour de la page « Équipe » (photos et textes)", quantity: 2, unit_price: 95, total: 190 },
+      ],
+      suggested_account: "6570",
+      account_reason: "Hébergement web, nom de domaine et maintenance du site.",
+      confidence: high,
+      notes: [],
+    }),
+  },
 ];
 
 function render(s: Sample): Promise<Computed> {
   const ht = round2(s.lines.reduce((sum, l) => sum + l.qty * l.unit, 0));
-  const tva = round05((ht * s.vatRate) / 100);
+  const tva = s.vatPrinted ?? round05((ht * s.vatRate) / 100);
   const ttc = round2(ht + tva);
   const due = addDays(s.date, s.dueDays);
 
@@ -346,14 +551,20 @@ function render(s: Sample): Promise<Computed> {
 }
 
 async function main() {
-  const fixtures: Record<string, InvoiceExtraction> = {};
-  for (const s of samples) {
+  const only = process.argv.slice(2);
+  const selected = only.length ? samples.filter((s) => only.some((o) => s.file.includes(o))) : samples;
+  // Avec un filtre, on complète le fichier existant au lieu de le remplacer.
+  const fixturesPath = path.join(OUT, "demo-extractions.json");
+  const fixtures: Record<string, InvoiceExtraction> = only.length
+    ? JSON.parse(await readFile(fixturesPath, "utf8").catch(() => "{}"))
+    : {};
+  for (const s of selected) {
     const computed = await render(s);
     const sha = createHash("sha256").update(await readFile(path.join(OUT, s.file))).digest("hex");
     fixtures[sha] = s.demo(computed);
     console.log(`✓ ${s.file}  TTC ${fmt(computed.ttc)}`);
   }
-  await writeFile(path.join(OUT, "demo-extractions.json"), JSON.stringify(fixtures, null, 2));
+  await writeFile(fixturesPath, JSON.stringify(fixtures, null, 2));
   console.log("✓ demo-extractions.json");
 }
 

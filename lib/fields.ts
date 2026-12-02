@@ -9,7 +9,7 @@ export function parseFieldValue(field: EditableField, raw: unknown): string | nu
     const n = Number(value.replace(/['’\s]/g, "").replace(",", "."));
     return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
   }
-  if (field === "iban" || field === "payment_reference") return value.replace(/\s+/g, "").toUpperCase();
+  if (field === "iban" || field === "payment_reference") return value.replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, "").toUpperCase();
   if (field === "currency") return value.toUpperCase();
   if (field === "suggested_account" && !(value in ACCOUNTS)) return null;
   return value;

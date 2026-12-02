@@ -181,7 +181,7 @@
     "supplier_uid": "CHE-115.482.909 TVA",
     "customer_name": "Atelier Bise Sàrl",
     "invoice_number": "2026-0418",
-    "invoice_date": "2026-11-27",
+    "invoice_date": "2026-11-20",
     "due_date": "2026-12-07",
     "currency": "CHF",
     "total_excl_vat": 452.5,
@@ -196,7 +196,26 @@
     ],
     "iban": "CH4431999123000889012",
     "payment_reference": "210000000003139471430009017",
-    "line_items": [],
+    "line_items": [
+      {
+        "description": "Licences Microsoft 365 Business Standard (5 utilisateurs, décembre)",
+        "quantity": 5,
+        "unit_price": 12.5,
+        "total": 62.5
+      },
+      {
+        "description": "Support informatique — forfait mensuel",
+        "quantity": 1,
+        "unit_price": 180,
+        "total": 180
+      },
+      {
+        "description": "Configuration accès conditionnels Entra ID",
+        "quantity": 1.5,
+        "unit_price": 140,
+        "total": 210
+      }
+    ],
     "suggested_account": "6570",
     "account_reason": "Rappel d'une facture de licences et support informatique.",
     "confidence": {
@@ -213,5 +232,229 @@
     "notes": [
       "Ce document est un rappel pour la facture n° 2026-0418 : vérifier si elle a déjà été saisie ou payée."
     ]
+  },
+  "2dc8cdfbe2028dbbd499a9636258c81dc4bc8039a3c4d600500f14065fa5a4c7": {
+    "document_type": "facture",
+    "supplier_name": "Traiteur du Bourg Sàrl",
+    "supplier_address": "Rue de Bourg 27, 1003 Lausanne",
+    "supplier_uid": "CHE-316.720.455 TVA",
+    "customer_name": "Atelier Bise Sàrl",
+    "invoice_number": "TB-2611",
+    "invoice_date": "2026-11-24",
+    "due_date": "2026-12-24",
+    "currency": "CHF",
+    "total_excl_vat": 1250,
+    "total_vat": 110.25,
+    "total_incl_vat": 1360.25,
+    "vat_lines": [
+      {
+        "rate": 8.1,
+        "base": 1250,
+        "amount": 110.25
+      }
+    ],
+    "iban": "CH0600767000512345678",
+    "payment_reference": null,
+    "line_items": [
+      {
+        "description": "Apéritif dînatoire — vernissage du 21.11 (25 personnes)",
+        "quantity": 25,
+        "unit_price": 38,
+        "total": 950
+      },
+      {
+        "description": "Forfait boissons sans alcool et vins vaudois",
+        "quantity": 25,
+        "unit_price": 12,
+        "total": 300
+      }
+    ],
+    "suggested_account": "6700",
+    "account_reason": "Frais de réception (apéritif pour un événement de l'entreprise).",
+    "confidence": {
+      "supplier_name": "haute",
+      "invoice_number": "haute",
+      "invoice_date": "haute",
+      "due_date": "haute",
+      "total_incl_vat": "haute",
+      "total_vat": "haute",
+      "iban": "haute",
+      "payment_reference": "haute",
+      "suggested_account": "haute"
+    },
+    "notes": [
+      "Le montant de TVA indiqué (110.25) ne correspond pas à 8,1 % de 1'250.00 (101.25) : à clarifier avec le fournisseur."
+    ]
+  },
+  "1571a48d0fce78e9270f54a349dbaa150811445ce57a7f11df5d6fc73e9e767d": {
+    "document_type": "facture",
+    "supplier_name": "Propreté Lausanne SA",
+    "supplier_address": "Avenue de la Gare 9, 1003 Lausanne",
+    "supplier_uid": "CHE-487.215.639 TVA",
+    "customer_name": "Atelier Bise Sàrl",
+    "invoice_number": "PL-26-1128",
+    "invoice_date": "2026-11-28",
+    "due_date": "2026-12-28",
+    "currency": "CHF",
+    "total_excl_vat": 865.5,
+    "total_vat": 70.1,
+    "total_incl_vat": 935.6,
+    "vat_lines": [
+      {
+        "rate": 8.1,
+        "base": 865.5,
+        "amount": 70.1
+      }
+    ],
+    "iban": "CH1230808004417503291",
+    "payment_reference": "000000000002026112800612148",
+    "line_items": [
+      {
+        "description": "Nettoyage des bureaux — forfait mensuel novembre (2 passages/semaine)",
+        "quantity": 1,
+        "unit_price": 640,
+        "total": 640
+      },
+      {
+        "description": "Nettoyage des vitres (intérieur et extérieur)",
+        "quantity": 1,
+        "unit_price": 180,
+        "total": 180
+      },
+      {
+        "description": "Fourniture de produits d'hygiène sanitaires",
+        "quantity": 1,
+        "unit_price": 45.5,
+        "total": 45.5
+      }
+    ],
+    "suggested_account": "6000",
+    "account_reason": "Nettoyage et entretien des locaux.",
+    "confidence": {
+      "supplier_name": "haute",
+      "invoice_number": "haute",
+      "invoice_date": "haute",
+      "due_date": "haute",
+      "total_incl_vat": "haute",
+      "total_vat": "haute",
+      "iban": "haute",
+      "payment_reference": "haute",
+      "suggested_account": "haute"
+    },
+    "notes": []
+  },
+  "a68d35f2809ffbfdede519e3f50b55ab45470210386b02a2b1633322deb98289": {
+    "document_type": "facture",
+    "supplier_name": "Torréfaction Vaudoise Sàrl",
+    "supplier_address": "Rue de l'Ale 15, 1003 Lausanne",
+    "supplier_uid": "CHE-259.183.743 TVA",
+    "customer_name": "Atelier Bise Sàrl",
+    "invoice_number": "CV-4182",
+    "invoice_date": "2026-11-25",
+    "due_date": "2026-12-25",
+    "currency": "CHF",
+    "total_excl_vat": 272,
+    "total_vat": 7.05,
+    "total_incl_vat": 279.05,
+    "vat_lines": [
+      {
+        "rate": 2.6,
+        "base": 272,
+        "amount": 7.05
+      }
+    ],
+    "iban": "CH7700235912847361502",
+    "payment_reference": null,
+    "line_items": [
+      {
+        "description": "Café en grains « Mélange Léman » — sac de 1 kg",
+        "quantity": 6,
+        "unit_price": 32,
+        "total": 192
+      },
+      {
+        "description": "Thé noir bio — boîte de 100 sachets",
+        "quantity": 2,
+        "unit_price": 24.5,
+        "total": 49
+      },
+      {
+        "description": "Lait d'avoine — carton de 12 x 1 l",
+        "quantity": 1,
+        "unit_price": 31,
+        "total": 31
+      }
+    ],
+    "suggested_account": "6500",
+    "account_reason": "Café, thé et boissons pour le bureau (taux réduit 2,6 % sur les denrées alimentaires).",
+    "confidence": {
+      "supplier_name": "haute",
+      "invoice_number": "haute",
+      "invoice_date": "haute",
+      "due_date": "haute",
+      "total_incl_vat": "haute",
+      "total_vat": "haute",
+      "iban": "haute",
+      "payment_reference": "haute",
+      "suggested_account": "haute"
+    },
+    "notes": []
+  },
+  "e67b2030470e13b3f619562e847b5e96dfc7e3904dd5b27ac8a3a71a7d8aca74": {
+    "document_type": "facture",
+    "supplier_name": "Studio Pixel Riviera SA",
+    "supplier_address": "Grand-Rue 42, 1820 Montreux",
+    "supplier_uid": "CHE-371.946.524 TVA",
+    "customer_name": "Atelier Bise Sàrl",
+    "invoice_number": "SPR-2026-87",
+    "invoice_date": "2026-11-26",
+    "due_date": "2026-12-16",
+    "currency": "CHF",
+    "total_excl_vat": 455,
+    "total_vat": 36.85,
+    "total_incl_vat": 491.85,
+    "vat_lines": [
+      {
+        "rate": 8.1,
+        "base": 455,
+        "amount": 36.85
+      }
+    ],
+    "iban": "CH7200483725196048371",
+    "payment_reference": null,
+    "line_items": [
+      {
+        "description": "Hébergement du site web — abonnement annuel 2027",
+        "quantity": 1,
+        "unit_price": 240,
+        "total": 240
+      },
+      {
+        "description": "Nom de domaine .ch — renouvellement 1 an",
+        "quantity": 1,
+        "unit_price": 25,
+        "total": 25
+      },
+      {
+        "description": "Mise à jour de la page « Équipe » (photos et textes)",
+        "quantity": 2,
+        "unit_price": 95,
+        "total": 190
+      }
+    ],
+    "suggested_account": "6570",
+    "account_reason": "Hébergement web, nom de domaine et maintenance du site.",
+    "confidence": {
+      "supplier_name": "haute",
+      "invoice_number": "haute",
+      "invoice_date": "haute",
+      "due_date": "haute",
+      "total_incl_vat": "haute",
+      "total_vat": "haute",
+      "iban": "haute",
+      "payment_reference": "haute",
+      "suggested_account": "haute"
+    },
+    "notes": []
   }
 }

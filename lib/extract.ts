@@ -4,6 +4,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ACCOUNTS } from "./accounts";
+import { parseFieldValue } from "./fields";
 import { InvoiceExtraction } from "./schema";
 
 export type ExtractionResult = {
@@ -48,11 +49,13 @@ Règles :
 - Recopiez les valeurs telles qu'elles figurent sur le document. N'inventez rien : si une information est absente ou illisible, mettez null et une confiance "basse".
 - Les montants sont des nombres (ex. 1234.5), sans séparateur de milliers ni devise.
 - Les dates sont au format AAAA-MM-JJ.
-- IBAN et références de paiement : sans espaces. Sur une QR-facture, lisez la section paiement (« Compte / Payable à », « Référence »).
+- Rappel : si la date de la facture d'origine figure sur le document, utilisez-la comme invoice_date (et non la date du rappel).
+- IBAN et références de paiement : recopiez-les chiffre par chiffre exactement comme imprimés, espaces compris (ils sont supprimés ensuite automatiquement). Sur une QR-facture, lisez la section paiement (« Compte / Payable à », « Référence »).
 - vat_lines : une ligne par taux de TVA présent sur la facture.
 - Proposez le compte de charge le plus plausible parmi la liste fournie et justifiez-le en une phrase.
 - confidence : "haute" si la valeur est clairement imprimée, "moyenne" si vous avez dû l'interpréter ou la calculer, "basse" si elle est incertaine ou absente.
-- notes : signalez en français ce qu'un·e conseiller·ère doit savoir (ex. facture en devise étrangère, TVA étrangère, mention « rappel », document peu lisible, ligne inhabituelle). Liste vide si rien à signaler.
+- Vérifiez la TVA : taux appliqué (taux suisses en vigueur : 8.1 %, 2.6 %, 3.8 %) et calcul base × taux. Recopiez quand même les montants imprimés.
+- notes : uniquement les anomalies qui demandent une vérification ou une action du/de la conseiller·ère, en français, une phrase par anomalie. Par exemple : taux ou calcul de TVA erroné, devise ou TVA étrangère, rappel ou doublon possible, document peu lisible, ligne inhabituelle. Ne signalez pas ce qui est normal ou déjà visible dans les champs : format des dates, type d'IBAN, absence de référence de paiement, échéance proche ou dépassée, écart d'arrondi de quelques centimes, montants vérifiés et cohérents. Liste vide si rien à signaler, ce qui est le cas le plus fréquent.
 
 Plan comptable (comptes de charge autorisés) :
 ${Object.entries(ACCOUNTS)
@@ -112,8 +115,16 @@ async function extractWithClaude(file: Buffer, mimeType: string): Promise<Extrac
   if (!response.parsed_output) {
     throw new Error("Réponse de l'IA illisible : le format attendu n'a pas été respecté.");
   }
+  // Les modèles recopient parfois les espaces imprimés malgré la consigne : on normalise ici,
+  // comme pour une saisie humaine dans le formulaire de vérification.
+  const parsed = response.parsed_output;
+  const extracted: InvoiceExtraction = {
+    ...parsed,
+    iban: parseFieldValue("iban", parsed.iban) as string | null,
+    payment_reference: parseFieldValue("payment_reference", parsed.payment_reference) as string | null,
+  };
   return {
-    data: response.parsed_output,
+    data: extracted,
     mode: "claude",
     model: response.model,
     inputTokens: response.usage.input_tokens,
