@@ -53,7 +53,7 @@ Règles :
 - IBAN et références de paiement : recopiez-les chiffre par chiffre exactement comme imprimés, espaces compris (ils sont supprimés ensuite automatiquement). Sur une QR-facture, lisez la section paiement (« Compte / Payable à », « Référence »).
 - vat_lines : une ligne par taux de TVA présent sur la facture.
 - Proposez le compte de charge le plus plausible parmi la liste fournie et justifiez-le en une phrase.
-- confidence : "haute" si la valeur est clairement imprimée, "moyenne" si vous avez dû l'interpréter ou la calculer, "basse" si elle est incertaine ou absente.
+- confidence : "haute" si la valeur est clairement imprimée, "moyenne" si vous avez dû l'interpréter ou la calculer, "basse" si elle est incertaine ou absente. Exception : une facture sans référence de paiement (IBAN classique, sans ligne « Référence » dans la section paiement) est normale : payment_reference = null avec la confiance "haute".
 - Vérifiez la TVA : taux appliqué (taux suisses en vigueur : 8.1 %, 2.6 %, 3.8 %) et calcul base × taux. Recopiez quand même les montants imprimés.
 - notes : uniquement les anomalies qui demandent une vérification ou une action du/de la conseiller·ère, en français, une phrase par anomalie. Par exemple : taux ou calcul de TVA erroné, devise ou TVA étrangère, rappel ou doublon possible, document peu lisible, ligne inhabituelle. Ne signalez pas ce qui est normal ou déjà visible dans les champs : format des dates, type d'IBAN, absence de référence de paiement, échéance proche ou dépassée, écart d'arrondi de quelques centimes, montants vérifiés et cohérents. Liste vide si rien à signaler, ce qui est le cas le plus fréquent.
 
